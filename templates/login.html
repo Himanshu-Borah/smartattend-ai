@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Login - SmartAttend AI{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card">
+    <div class="auth-header">
+      <h2>Welcome to SmartAttend AI</h2>
+      <p class="muted">Sign in as a Teacher to manage your subjects, or as a Student to join class.</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" id="tabLoginBtn" class="auth-tab active">Sign In</button>
+      <button type="button" id="tabRegisterBtn" class="auth-tab">Create Account</button>
+    </div>
+
+    <div id="authAlert" class="alert hidden"></div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="form-stack">
+      <div class="field-group">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="prof.sharma@college.edu" required />
+      </div>
+      <div class="field-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Sign In</button>
+
+      <div class="demo-box">
+        <span class="muted">Quick Demo Logins:</span>
+        <div class="demo-buttons">
+          <button type="button" class="btn btn-secondary btn-small demo-fill"
+            data-email="prof.sharma@college.edu" data-pass="teacher123">
+            Teacher 1 (Prof. Sharma)
+          </button>
+          <button type="button" class="btn btn-secondary btn-small demo-fill"
+            data-email="prof.verma@college.edu" data-pass="teacher123">
+            Teacher 2 (Prof. Verma)
+          </button>
+          <button type="button" class="btn btn-secondary btn-small demo-fill"
+            data-email="student@college.edu" data-pass="student123">
+            Student Demo
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Register Form -->
+    <form id="registerForm" class="form-stack hidden">
+      <div class="field-group">
+        <label for="regRole">Account Type</label>
+        <select id="regRole">
+          <option value="teacher">Teacher (Manage Subjects &amp; Attendance)</option>
+          <option value="student">Student (Join Classroom &amp; View Attendance)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="regName">Full Name</label>
+        <input type="text" id="regName" placeholder="e.g. Prof. Priya Nair" required />
+      </div>
+      <div class="field-group hidden" id="regRollWrap">
+        <label for="regRollNo">Roll Number</label>
+        <input type="text" id="regRollNo" placeholder="e.g. CS202601" />
+      </div>
+      <div class="field-group">
+        <label for="regDept">Department</label>
+        <input type="text" id="regDept" value="Computer Science" required />
+      </div>
+      <div class="field-group">
+        <label for="regEmail">Email Address</label>
+        <input type="email" id="regEmail" placeholder="name@college.edu" required />
+      </div>
+      <div class="field-group">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="Minimum 4 characters" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Create Account &amp; Sign In</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}

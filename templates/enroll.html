@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Enroll Student - SmartAttend AI{% endblock %}
+
+{% block content %}
+<section class="enroll-grid">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Enroll New Student</h2>
+        <p class="muted">Capture 8 face samples via webcam or upload photos to train the AI recognizer.</p>
+      </div>
+    </div>
+
+    <form id="enrollForm" class="form-stack">
+      <div class="form-row">
+        <div class="field-group">
+          <label for="rollNo">Roll Number *</label>
+          <input type="text" id="rollNo" placeholder="e.g. CS202601" required />
+        </div>
+        <div class="field-group">
+          <label for="studentName">Full Name *</label>
+          <input type="text" id="studentName" placeholder="e.g. Aarav Sharma" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label for="department">Department</label>
+          <input type="text" id="department" value="Computer Science" />
+        </div>
+        <div class="field-group">
+          <label for="email">Email (optional)</label>
+          <input type="email" id="email" placeholder="student@college.edu" />
+        </div>
+      </div>
+
+      <div class="enroll-capture-box">
+        <div class="capture-preview">
+          <video id="enrollVideo" autoplay playsinline muted></video>
+          <div id="enrollPlaceholder" class="camera-placeholder small">
+            <p>Start webcam to capture face samples</p>
+          </div>
+        </div>
+        <div class="capture-actions">
+          <button type="button" id="startEnrollCamBtn" class="btn btn-secondary">Start Webcam</button>
+          <button type="button" id="captureSamplesBtn" class="btn btn-primary" disabled>
+            Capture 8 Samples &amp; Enroll
+          </button>
+
+          <div class="divider-text">OR upload clear face photos</div>
+          <input type="file" id="photoUploadInput" accept="image/*" multiple />
+          <button type="button" id="uploadEnrollBtn" class="btn btn-outline">Enroll From Uploaded Photos</button>
+        </div>
+      </div>
+
+      <div id="enrollProgressWrap" class="progress-wrap hidden">
+        <div class="progress-bar">
+          <div id="enrollProgressBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <span id="enrollProgressText" class="muted">Preparing...</span>
+      </div>
+
+      <div id="enrollAlert" class="alert hidden"></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Enrolled Students</h2>
+        <p class="muted">Manage registered faces and retrain the AI model.</p>
+      </div>
+      <button id="retrainBtn" class="btn btn-secondary btn-small">Retrain AI Model</button>
+    </div>
+
+    <div id="studentsList" class="students-list">
+      <p class="empty-state">Loading enrolled students...</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/enroll.js') }}"></script>
+{% endblock %}

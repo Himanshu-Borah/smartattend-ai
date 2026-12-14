@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SmartAttend AI - Virtual Classroom{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="brand-icon">AI</div>
+      <div>
+        <h1>SmartAttend AI</h1>
+        <span>Virtual Classroom Attendance System</span>
+      </div>
+    </div>
+
+    {% if current_user %}
+    <nav class="nav-links">
+      <a href="/" class="nav-link {% if active_page == 'classroom' %}active{% endif %}">
+        Virtual Classroom
+      </a>
+      {% if current_user.role == 'teacher' %}
+      <a href="/enroll" class="nav-link {% if active_page == 'enroll' %}active{% endif %}">
+        Enroll Student
+      </a>
+      {% endif %}
+      <a href="/dashboard" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+        {% if current_user.role == 'teacher' %}Attendance Dashboard{% else %}My Attendance{% endif %}
+      </a>
+    </nav>
+
+    <div class="nav-user">
+      <div class="user-pill">
+        <strong>{{ current_user.name }}</strong>
+        <span class="role-tag">{{ current_user.role | capitalize }}</span>
+      </div>
+      <a href="/logout" class="btn btn-small btn-logout">Logout</a>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    SmartAttend AI &middot; Python + Flask + OpenCV (Haar Cascade &amp; LBPH) + MySQL
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

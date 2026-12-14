@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}MySQL Setup Required - SmartAttend AI{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 720px; margin: 2rem auto;">
+  <h2 style="margin-bottom: 0.5rem;">MySQL Connection Required</h2>
+  <p class="muted" style="margin-bottom: 1rem;">
+    The application could not connect to your MySQL server. Make sure MySQL is running and your credentials in <code>.env</code> are correct.
+  </p>
+  <div class="alert error" style="margin-bottom: 1rem;">
+    {{ error }}
+  </div>
+  <ol style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.92rem;">
+    <li>Start the <strong>MySQL80</strong> service on Windows (or XAMPP / MySQL Workbench).</li>
+    <li>Open <code>.env</code> in the project folder and set <code>MYSQL_USER</code> and <code>MYSQL_PASSWORD</code>.</li>
+    <li>Refresh this page — the database <code>smartattend_db</code> and all tables will be created automatically.</li>
+  </ol>
+</section>
+{% endblock %}

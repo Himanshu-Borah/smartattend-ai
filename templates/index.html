@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Virtual Classroom - SmartAttend AI{% endblock %}
+
+{% block content %}
+<section class="session-bar card" data-user-role="{{ current_user.role }}" data-user-name="{{ current_user.name }}">
+  <div class="session-controls">
+    {% if current_user.role == 'teacher' %}
+    <div class="field-group">
+      <label for="subjectInput">Class Subject (Type New or Select)</label>
+      <input type="text" id="subjectInput" list="teacherSubjectsList" value="AI & Machine Learning" placeholder="Type subject e.g. DBMS, Java..." />
+      <datalist id="teacherSubjectsList"></datalist>
+    </div>
+    <div class="field-group">
+      <label for="sessionDateInput">Date</label>
+      <input type="date" id="sessionDateInput" />
+    </div>
+    <button id="startSessionBtn" class="btn btn-secondary">Start / Load Class</button>
+    {% else %}
+    <div class="field-group">
+      <label for="studentSessionSelect">Select Teacher &amp; Subject Class</label>
+      <select id="studentSessionSelect"></select>
+    </div>
+    {% endif %}
+
+    <div class="session-pill">
+      <span class="dot live"></span>
+      <span id="activeSessionLabel">Session: Loading...</span>
+    </div>
+  </div>
+  <div class="session-meta">
+    <span id="modelStatusBadge" class="badge badge-neutral">Checking AI model...</span>
+    <span id="sessionTimer" class="timer">00:00</span>
+  </div>
+</section>
+
+<section class="classroom-grid">
+  <!-- Left: Live Virtual Classroom Video + AI Overlay -->
+  <div class="card video-card">
+    <div class="card-header">
+      <div>
+        <h2>Live Virtual Classroom Feed</h2>
+        <p class="muted">AI verifies student identity &amp; eye attention automatically every 3 seconds.</p>
+      </div>
+      <div class="btn-group">
+        <button id="toggleCameraBtn" class="btn btn-primary">Start Camera &amp; AI</button>
+        <button id="scanOnceBtn" class="btn btn-secondary" disabled>Check Now</button>
+      </div>
+    </div>
+
+    <div class="video-stage">
+      <video id="classroomVideo" autoplay playsinline muted></video>
+      <canvas id="overlayCanvas"></canvas>
+      <div id="cameraPlaceholder" class="camera-placeholder">
+        <div class="placeholder-icon">&#127909;</div>
+        <p>Click <strong>Start Camera &amp; AI</strong> to join the virtual classroom</p>
+        <small>Make sure faces are enrolled under Enroll Student first.</small>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <div id="aiStatusText" class="status-text">Camera is off.</div>
+      <label class="toggle-inline">
+        <input type="checkbox" id="autoScanToggle" checked />
+        Auto-verify every 3s
+      </label>
+    </div>
+  </div>
+
+  <!-- Right: Live Attendance Log + Classroom Chat -->
+  <div class="sidebar-stack">
+    <div class="card">
+      <div class="card-header compact">
+        <h3>Marked Present (This Class)</h3>
+        <span id="presentCounter" class="badge badge-success">0 Present</span>
+      </div>
+      <div id="liveAttendanceList" class="live-list">
+        <p class="empty-state">No students marked yet.</p>
+      </div>
+    </div>
+
+    <div class="card chat-card">
+      <div class="card-header compact">
+        <h3>Classroom Chat &amp; Doubts</h3>
+        <button id="raiseHandBtn" class="btn btn-small btn-outline">&#9995; Raise Hand</button>
+      </div>
+      <div id="chatMessages" class="chat-box">
+        <p class="empty-state">No messages yet. Say hello!</p>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input type="text" id="chatSender" placeholder="Your name" value="{{ current_user.name }}" class="chat-sender" />
+        <input type="text" id="chatInput" placeholder="Ask a question or post a note..." required />
+        <button type="submit" class="btn btn-primary btn-small">Send</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/classroom.js') }}"></script>
+{% endblock %}
