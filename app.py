@@ -56,7 +56,7 @@ _ensure_db_ready()
 
 @app.before_request
 def load_logged_in_user():
-    if request.endpoint in {"static", "health_check"}:
+    if request.endpoint == "static":
         return None
 
     ready, err = _ensure_db_ready()
@@ -551,12 +551,5 @@ def api_post_chat():
     return jsonify({"message": msg})
 
 
-@app.route("/health")
-def health_check():
-    ready, err = _ensure_db_ready()
-    return jsonify({"status": "ok", "db_ready": ready, "db_error": err}), 200
-
-
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", "5000"))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)

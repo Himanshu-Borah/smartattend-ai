@@ -1,28 +1,5 @@
-﻿# Virtual environments
-venv/
-.venv/
-env/
-ENV/
-
-# Environment variables & secrets
+﻿venv/
 .env
-.env.*
-!.env.example
-
-# Python cache & build artifacts
 __pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-dist/
-build/
-
-# Runtime face datasets, trained LBPH model, & local SQLite fallback
 data/
-
-# Logs & OS/IDE files
-*.log
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
+*.pyc
