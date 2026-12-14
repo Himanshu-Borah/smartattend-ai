@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Iterator
+from urllib.parse import parse_qs, unquote, urlparse
 
 import pymysql
 from dotenv import load_dotenv
@@ -19,18 +20,42 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def _mysql_config(include_db: bool = True) -> dict[str, Any]:
+    """Build PyMySQL connection kwargs from MYSQL_URL or discrete env vars."""
+    db_url = os.getenv("MYSQL_URL") or os.getenv("DATABASE_URL") or ""
+    if db_url.startswith(("mysql://", "mysql+pymysql://")):
+        parsed = urlparse(db_url)
+        host = parsed.hostname or "127.0.0.1"
+        port = parsed.port or 3306
+        user = unquote(parsed.username or "root")
+        password = unquote(parsed.password or "")
+        database = parsed.path.lstrip("/") or "smartattend_db"
+        query = parse_qs(parsed.query)
+        ssl_requested = any(
+            v.lower() in {"required", "verify_ca", "verify_identity", "true", "1"}
+            for v in query.get("ssl-mode", []) + query.get("ssl", [])
+        )
+    else:
+        host = os.getenv("MYSQL_HOST") or os.getenv("MYSQLHOST") or "127.0.0.1"
+        port = int(os.getenv("MYSQL_PORT") or os.getenv("MYSQLPORT") or "3306")
+        user = os.getenv("MYSQL_USER") or os.getenv("MYSQLUSER") or "root"
+        password = os.getenv("MYSQL_PASSWORD") or os.getenv("MYSQLPASSWORD") or ""
+        database = os.getenv("MYSQL_DB") or os.getenv("MYSQLDATABASE") or "smartattend_db"
+        ssl_requested = os.getenv("MYSQL_SSL", "").lower() in {"1", "true", "yes", "required"}
+
     cfg: dict[str, Any] = {
-        "host": os.getenv("MYSQL_HOST", "127.0.0.1"),
-        "port": int(os.getenv("MYSQL_PORT", "3306")),
-        "user": os.getenv("MYSQL_USER", "root"),
-        "password": os.getenv("MYSQL_PASSWORD", ""),
+        "host": host,
+        "port": port,
+        "user": user,
+        "password": password,
         "charset": "utf8mb4",
-        "connect_timeout": 4,
+        "connect_timeout": 5,
         "cursorclass": DictCursor,
         "autocommit": False,
     }
+    if ssl_requested:
+        cfg["ssl"] = {"check_hostname": False}
     if include_db:
-        cfg["database"] = os.getenv("MYSQL_DB", "smartattend_db")
+        cfg["database"] = database
     return cfg
 
 
@@ -76,13 +101,21 @@ def _today_str() -> str:
 
 
 def init_db() -> None:
-    """Create the MySQL database, tables, and default demo accounts if needed."""
-    db_name = os.getenv("MYSQL_DB", "smartattend_db").replace("`", "")
-    with get_cursor(include_db=False) as cur:
-        cur.execute(
-            f"CREATE DATABASE IF NOT EXISTS `{db_name}` "
-            "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-        )
+    """Create the MySQL database (if missing), tables, and default demo accounts."""
+    db_name = str(_mysql_config(include_db=True)["database"]).replace("`", "")
+    try:
+        with get_cursor(include_db=True):
+            pass
+    except pymysql.err.OperationalError as exc:
+        # 1049 = Unknown database; create it locally when user has CREATE privilege.
+        if exc.args and exc.args[0] == 1049:
+            with get_cursor(include_db=False) as cur:
+                cur.execute(
+                    f"CREATE DATABASE IF NOT EXISTS `{db_name}` "
+                    "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+                )
+        else:
+            raise
 
     ddl_statements = [
         """

@@ -65,3 +65,21 @@ A website-based **AI Virtual Classroom Attendance System** built with **Python (
    .\venv\Scripts\python.exe app.py
    ```
 3. Open your browser to `http://127.0.0.1:5000` (it will redirect to `/login`).
+
+---
+
+## Cloud Deployment (Render / Railway)
+
+The repository includes `Procfile`, `render.yaml`, `.gitignore`, and cloud-ready `requirements.txt` (`gunicorn` + `opencv-contrib-python-headless`).
+
+1. **Provision a MySQL database** (e.g., Railway MySQL, Aiven, or TiDB Cloud).
+2. **Set environment variables** in your Render/Railway dashboard:
+   - `FLASK_SECRET_KEY`: a strong random secret string
+   - Either `MYSQL_URL` (`mysql://user:password@host:port/database`) **or** discrete `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DB` (plus `MYSQL_SSL=true` if your provider requires TLS).
+3. **Start Command** (auto-detected from `Procfile`):
+   ```bash
+   gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+   ```
+4. **Health Check Path:** `/health`
+
+> **Note:** On free cloud tiers with ephemeral storage, enrolled face samples and `data/trainer.yml` reset on redeploy unless you attach a persistent volume mounted at `/opt/render/project/src/data` (or `/app/data`).
